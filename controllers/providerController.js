@@ -51,8 +51,8 @@ function getUploadedFileUrl(file) {
 export async function createProvider(req, res, next) {
   try {
     console.log("POST /api/providers hit");
-    console.log("body:", req.body);
-    console.log("files:", req.files);
+    
+    
 
     const body = req.body;
 
