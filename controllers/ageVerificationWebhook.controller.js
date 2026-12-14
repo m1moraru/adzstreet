@@ -5,17 +5,20 @@ export async function stripeIdentityWebhook(req, res) {
   try {
     const signature = req.headers["stripe-signature"];
     const event = constructWebhookEvent(req.body, signature);
+
+    if (event.livemode !== true) {
+      return res.json({
+        received: true,
+        skipped: true,
+        reason: "Test-mode event"
+      });
+    }
+
     const session = event.data.object;
 
-    let provider = null;
-
-    if (session.client_reference_id) {
-      provider = await Provider.findByPublicId(session.client_reference_id);
-    }
-
-    if (!provider && session.id) {
-      provider = await Provider.findByVerificationSessionId(session.id);
-    }
+    const provider = session.id
+      ? await Provider.findByVerificationSessionId(session.id)
+      : null;
 
     if (!provider) {
       return res.json({ received: true, skipped: true });
@@ -41,7 +44,7 @@ export async function stripeIdentityWebhook(req, res) {
 
     return res.json({ received: true });
   } catch (error) {
-    console.error("stripeIdentityWebhook error:", error);
-    return res.status(400).json({ message: error.message });
+    console.error("Stripe Identity webhook processing failed");
+    return res.status(400).json({ message: "Webhook processing failed" });
   }
 }
