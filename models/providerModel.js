@@ -996,7 +996,7 @@ async function verifyProviderAge(providerId) {
       age_verified = true,
       age_verification_status = 'verified',
       age_verified_at = NOW(),
-      is_published = true,
+      is_published = false,
       updated_at = NOW()
     WHERE id = $1
     RETURNING *;
@@ -1213,6 +1213,7 @@ async function markAgeVerificationStarted(id, data) {
       age_verification_reference_id = $3,
       age_verification_status = 'started',
       age_verified = false,
+      is_published = false,
       age_verification_failed_reason = NULL,
       updated_at = now()
     WHERE id = $4
@@ -1248,6 +1249,7 @@ async function markAgeVerificationNeedsReview(id, reason) {
     UPDATE providers
     SET
       age_verified = false,
+      is_published = false,
       age_verification_status = 'needs_review',
       age_verification_failed_reason = $2,
       updated_at = now()
@@ -1266,6 +1268,7 @@ async function markAgeVerificationDeclined(id, reason) {
     UPDATE providers
     SET
       age_verified = false,
+      is_published = false,
       age_verification_status = 'declined',
       age_verification_failed_reason = $2,
       updated_at = now()

@@ -235,7 +235,7 @@ async function verifyProviderAge(providerId) {
       age_verified = true,
       age_verification_status = 'verified',
       age_verified_at = NOW(),
-      is_published = true,
+      is_published = false,
       updated_at = NOW()
     WHERE id = $1
     RETURNING *;
@@ -284,9 +284,11 @@ async function publishAd(providerId) {
     UPDATE providers
     SET
       is_published = true,
-      is_active = true,
       updated_at = NOW()
     WHERE id = $1
+      AND is_active = true
+      AND age_verified = true
+      AND age_verification_status IN ('verified', 'approved')
     RETURNING *;
   `;
 
