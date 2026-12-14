@@ -91,15 +91,12 @@ router.post('/login', async (req, res, next) => {
       role: admin.role,
     };
 
-    console.log('LOGIN sessionID:', req.sessionID);
-    console.log('LOGIN session before save:', req.session);
 
     req.session.save((err) => {
       if (err) {
         return next(err);
       }
 
-      console.log('LOGIN session after save:', req.session);
 
       return res.status(200).json({
         success: true,
@@ -113,8 +110,6 @@ router.post('/login', async (req, res, next) => {
 });
 
 router.get('/me', (req, res) => {
-  console.log('ME sessionID:', req.sessionID);
-  console.log('ME session:', req.session);
 
   if (!req.session?.admin) {
     return res.status(401).json({

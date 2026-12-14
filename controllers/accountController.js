@@ -179,7 +179,7 @@ export async function updateAccountPassword(req, res) {
       message: "Password updated successfully",
     });
   } catch (err) {
-    console.error("Update password error:", err);
+    console.error("Password update failed");
     return res.status(500).json({ message: "Failed to update password" });
   }
 }
