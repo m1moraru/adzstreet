@@ -13,6 +13,11 @@ import {
 } from '../controllers/providerController.js';
 import { requireAuth } from '../middleware/authMiddleware.js';
 
+import {
+  requireAdminAuth,
+  requireAdminRole,
+} from '../middleware/adminAuthMiddleware.js';
+
 const router = express.Router();
 
 router.get('/test', (_req, res) => {
@@ -28,8 +33,8 @@ router.patch('/me/pause', requireAuth, pauseMyProvider);
 router.patch('/me/publication', requireAuth, updateMyPublicationStatus);
 
 // admin
-router.get('/admin/list', getProvidersForAdmin);
-router.patch('/:id/verify-age', verifyProviderAge);
-router.patch('/:id/reject-age', rejectProviderAge);
+router.get('/admin/list', requireAdminAuth, requireAdminRole, getProvidersForAdmin);
+router.patch('/:id/verify-age', requireAdminAuth, requireAdminRole, verifyProviderAge);
+router.patch('/:id/reject-age', requireAdminAuth, requireAdminRole, rejectProviderAge);
 
 export default router;
