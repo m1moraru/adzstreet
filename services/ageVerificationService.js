@@ -1,15 +1,34 @@
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+let stripe = null;
+
+function getStripe() {
+  if (!process.env.STRIPE_SECRET_KEY?.trim()) {
+    const error = new Error("Age verification is currently unavailable.");
+    error.status = 503;
+    throw error;
+  }
+
+  if (!stripe) {
+    stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  }
+
+  return stripe;
+}
 
 export async function createVerificationSession(provider) {
-  return stripe.identity.verificationSessions.create({
+  const client = getStripe();
+
+  if (!process.env.FRONTEND_URL) {
+    throw new Error("FRONTEND_URL is not configured.");
+  }
+
+  return client.identity.verificationSessions.create({
     type: "document",
     client_reference_id: provider.public_id,
     metadata: {
       provider_id: String(provider.id),
       provider_public_id: provider.public_id,
-      provider_email: provider.email || "",
     },
     options: {
       document: {
@@ -22,7 +41,13 @@ export async function createVerificationSession(provider) {
 }
 
 export function constructWebhookEvent(rawBody, signature) {
-  return stripe.webhooks.constructEvent(
+  const client = getStripe();
+
+  if (!process.env.STRIPE_IDENTITY_WEBHOOK_SECRET?.trim()) {
+    throw new Error("Stripe Identity webhook is not configured.");
+  }
+
+  return client.webhooks.constructEvent(
     rawBody,
     signature,
     process.env.STRIPE_IDENTITY_WEBHOOK_SECRET

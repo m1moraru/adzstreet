@@ -85,6 +85,9 @@ async function getAllProviders(filters = {}) {
       (
         SELECT
           CASE
+            WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+            WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+              substring(pm.media_url from 20)
             WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
             WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
             ELSE '/uploads/providers/' || pm.media_url
@@ -99,6 +102,9 @@ async function getAllProviders(filters = {}) {
         (
           SELECT json_agg(
             CASE
+              WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+              WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+                substring(pm.media_url from 20)
               WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
               WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
               ELSE '/uploads/providers/' || pm.media_url
@@ -115,6 +121,9 @@ async function getAllProviders(filters = {}) {
         (
           SELECT json_agg(
             CASE
+              WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+              WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+                substring(pm.media_url from 20)
               WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
               WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
               ELSE '/uploads/providers/' || pm.media_url
@@ -249,6 +258,9 @@ async function getProviderByPublicId(publicId) {
         (
           SELECT json_agg(
             CASE
+              WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+              WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+                substring(pm.media_url from 20)
               WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
               WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
               ELSE '/uploads/providers/' || pm.media_url
@@ -266,6 +278,9 @@ async function getProviderByPublicId(publicId) {
         (
           SELECT json_agg(
             CASE
+              WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+              WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+                substring(pm.media_url from 20)
               WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
               WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
               ELSE '/uploads/providers/' || pm.media_url
@@ -382,6 +397,9 @@ async function getProviderByInternalId(providerId) {
         (
           SELECT json_agg(
             CASE
+              WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+              WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+                substring(pm.media_url from 20)
               WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
               WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
               ELSE '/uploads/providers/' || pm.media_url
@@ -399,6 +417,9 @@ async function getProviderByInternalId(providerId) {
         (
           SELECT json_agg(
             CASE
+              WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+              WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+                substring(pm.media_url from 20)
               WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
               WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
               ELSE '/uploads/providers/' || pm.media_url
@@ -909,6 +930,14 @@ async function updatePublicationStatus(providerId, isPublished) {
       AND is_active = true
       AND age_verified = true
       AND age_verification_status = 'verified'
+      AND (
+        $1 = false
+        OR (plan_id = 'essential' AND payment_status = 'free')
+        OR (
+          plan_id IN ('professional', 'signature')
+          AND payment_status = 'paid'
+        )
+      )
     RETURNING id;
   `;
 
@@ -1064,6 +1093,9 @@ async function getProvidersForAdmin(filters = {}) {
       (
         SELECT
           CASE
+            WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+            WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+              substring(pm.media_url from 20)
             WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
             WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
             ELSE '/uploads/providers/' || pm.media_url
@@ -1118,6 +1150,9 @@ async function getProvidersForAdmin(filters = {}) {
         (
           SELECT json_agg(
             CASE
+              WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+              WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+                substring(pm.media_url from 20)
               WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
               WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
               ELSE '/uploads/providers/' || pm.media_url
@@ -1135,6 +1170,9 @@ async function getProvidersForAdmin(filters = {}) {
         (
           SELECT json_agg(
             CASE
+              WHEN pm.media_url LIKE 'https://%' THEN pm.media_url
+              WHEN pm.media_url LIKE '/uploads/providers/https://%' THEN
+                substring(pm.media_url from 20)
               WHEN pm.media_url LIKE '/uploads/%' THEN pm.media_url
               WHEN pm.media_url LIKE 'uploads/%' THEN '/' || pm.media_url
               ELSE '/uploads/providers/' || pm.media_url

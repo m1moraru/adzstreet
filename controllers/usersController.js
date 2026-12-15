@@ -2,7 +2,14 @@ import bcrypt from "bcrypt";
 import pool from "../config/db.js";
 import Stripe from "stripe";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+let stripe = null;
+
+function getStripe() {
+  if (!stripe) {
+    stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+  }
+  return stripe;
+}
 
 export async function signupUser(req, res) {
   try {
@@ -77,9 +84,16 @@ export async function signupUser(req, res) {
 
 export async function startIdentityVerification(req, res) {
   try {
+    if (!process.env.STRIPE_SECRET_KEY?.trim()) {
+      return res.status(503).json({
+        success: false,
+        message: "Identity verification is currently unavailable",
+      });
+    }
+
     const userId = req.user.id;
 
-    const session = await stripe.identity.verificationSessions.create({
+    const session = await getStripe().identity.verificationSessions.create({
       type: "document",
       client_reference_id: userId,
       metadata: {

@@ -83,13 +83,9 @@ export async function createProvider(req, res, next) {
     const galleryFiles = req.files?.gallery || [];
     const videoFiles = req.files?.videos || [];
 
-    const gallery = galleryFiles.map(
-      (file) => `/uploads/providers/${file.filename}`
-    );
+    const gallery = galleryFiles.map(getUploadedFileUrl).filter(Boolean);
 
-    const videos = videoFiles.map(
-      (file) => `/uploads/providers/${file.filename}`
-    );
+    const videos = videoFiles.map(getUploadedFileUrl).filter(Boolean);
 
     const services = Array.isArray(selectedServices)
       ? selectedServices
@@ -124,7 +120,10 @@ export async function createProvider(req, res, next) {
       passwordHash,
       planId: body.planId || "essential",
       planDuration: body.planDuration || "7d",
-      paymentStatus: body.paymentStatus || "pending",
+      paymentStatus:
+        body.planId === "essential" || !body.planId
+          ? "free"
+          : "pending",
       locations: Array.isArray(locations) ? locations.filter(Boolean).slice(0, 3) : [],
       locationType: Array.isArray(locationType) ? locationType.filter(Boolean) : [],
       services,
