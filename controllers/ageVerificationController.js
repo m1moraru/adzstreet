@@ -15,7 +15,8 @@ export async function sendVerificationLink(req, res) {
       return res.status(400).json({ message: "Provider has no email" });
     }
 
-    if (provider.age_verified === true && provider.age_verification_status === "approved") {
+    if (provider.age_verified === true &&
+      ["approved", "verified"].includes(provider.age_verification_status)) {
       return res.status(400).json({ message: "Provider already verified" });
     }
 

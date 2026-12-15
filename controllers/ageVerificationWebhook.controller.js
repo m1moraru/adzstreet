@@ -1,5 +1,8 @@
 import Provider from "../models/providerModel.js";
-import { constructWebhookEvent } from "../services/ageVerificationService.js";
+import {
+  constructWebhookEvent,
+  checkVerifiedAdult,
+} from "../services/ageVerificationService.js";
 
 export async function stripeIdentityWebhook(req, res) {
   try {
@@ -25,7 +28,21 @@ export async function stripeIdentityWebhook(req, res) {
     }
 
     if (event.type === "identity.verification_session.verified") {
-      await Provider.markAgeVerificationApproved(provider.id);
+      const isAdult = await checkVerifiedAdult(session.id);
+
+      if (isAdult === true) {
+        await Provider.markAgeVerificationApproved(provider.id);
+      } else if (isAdult === false) {
+        await Provider.markAgeVerificationDeclined(
+          provider.id,
+          "Minimum age requirement not met"
+        );
+      } else {
+        await Provider.markAgeVerificationNeedsReview(
+          provider.id,
+          "Unable to confirm minimum age"
+        );
+      }
     }
 
     if (event.type === "identity.verification_session.requires_input") {

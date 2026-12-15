@@ -53,3 +53,53 @@ export function constructWebhookEvent(rawBody, signature) {
     process.env.STRIPE_IDENTITY_WEBHOOK_SECRET
   );
 }
+
+export async function checkVerifiedAdult(sessionId) {
+  const client = getStripe();
+
+  const session = await client.identity.verificationSessions.retrieve(
+    sessionId,
+    {
+      expand: ["verified_outputs.dob"],
+    }
+  );
+
+  if (session.status !== "verified") {
+    return null;
+  }
+
+  const dob = session.verified_outputs?.dob;
+
+  if (!dob?.year || !dob?.month || !dob?.day) {
+    return null;
+  }
+
+  const birthDate = new Date(
+    Date.UTC(dob.year, dob.month - 1, dob.day)
+  );
+
+  const now = new Date();
+
+  if (
+    birthDate.getUTCFullYear() !== dob.year ||
+    birthDate.getUTCMonth() !== dob.month - 1 ||
+    birthDate.getUTCDate() !== dob.day ||
+    birthDate > now
+  ) {
+    return null;
+  }
+
+  let age = now.getUTCFullYear() - dob.year;
+
+  const monthDifference =
+    now.getUTCMonth() + 1 - dob.month;
+
+  if (
+    monthDifference < 0 ||
+    (monthDifference === 0 && now.getUTCDate() < dob.day)
+  ) {
+    age--;
+  }
+
+  return age >= 18;
+}

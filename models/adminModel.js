@@ -8,9 +8,27 @@ async function getDashboardStats() {
       (SELECT COUNT(*)::int FROM providers WHERE is_active = false) AS "inactiveProviders",
       (SELECT COUNT(*)::int FROM providers WHERE is_published = true) AS "publishedAds",
       (SELECT COUNT(*)::int FROM providers WHERE is_published = false) AS "unpublishedAds",
-      (SELECT COUNT(*)::int FROM providers WHERE age_verification_status = 'pending') AS "pendingVerification",
-      (SELECT COUNT(*)::int FROM providers WHERE age_verification_status = 'verified') AS "verifiedProviders",
-      (SELECT COUNT(*)::int FROM providers WHERE age_verification_status = 'failed') AS "rejectedProviders",
+      (SELECT COUNT(*)::int
+       FROM providers
+       WHERE age_verification_status IN (
+         'pending', 'started', 'needs_review'
+       )
+      ) AS "pendingVerification",
+
+      (SELECT COUNT(*)::int
+       FROM providers
+       WHERE age_verified = true
+       AND age_verification_status IN (
+         'verified', 'approved'
+       )
+      ) AS "verifiedProviders",
+
+      (SELECT COUNT(*)::int
+       FROM providers
+       WHERE age_verification_status IN (
+         'failed', 'declined', 'rejected'
+       )
+      ) AS "rejectedProviders",
       (SELECT COUNT(*)::int FROM provider_media) AS "totalMedia",
       (
         SELECT COUNT(*)::int
@@ -28,8 +46,36 @@ async function getProviders(filters = {}) {
   const conditions = ['1=1'];
 
   if (filters.status && filters.status !== 'all') {
-    values.push(filters.status);
-    conditions.push(`p.age_verification_status = $${values.length}`);
+    switch (filters.status) {
+      case 'verified':
+        conditions.push(`
+          p.age_verified = true
+          AND p.age_verification_status IN ('verified', 'approved')
+        `);
+        break;
+
+      case 'pending':
+        conditions.push(`
+          p.age_verification_status IN (
+            'pending', 'started', 'needs_review'
+          )
+        `);
+        break;
+
+      case 'failed':
+        conditions.push(`
+          p.age_verification_status IN (
+            'failed', 'declined', 'rejected'
+          )
+        `);
+        break;
+
+      default:
+        values.push(filters.status);
+        conditions.push(
+          `p.age_verification_status = $${values.length}`
+        );
+    }
   }
 
   if (filters.search) {
@@ -270,10 +316,12 @@ async function publishAd(providerId) {
     WHERE id = $1
       AND is_active = true
       AND age_verified = true
-      AND age_verification_status = 'verified'
+      AND age_verification_status IN ('verified', 'approved')
     RETURNING *;
   `;
+
   const { rows } = await pool.query(query, [providerId]);
+
   return rows[0] || null;
 }
 */}
@@ -293,6 +341,7 @@ async function publishAd(providerId) {
   `;
 
   const { rows } = await pool.query(query, [providerId]);
+
   return rows[0] || null;
 }
 

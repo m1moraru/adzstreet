@@ -74,7 +74,7 @@ export async function verifyProvider(req, res, next) {
 
     return res.status(200).json({
       success: true,
-      message: 'Provider verified and published',
+      message: 'Provider age verified successfully',
       data: provider,
     });
   } catch (error) {
@@ -105,18 +105,48 @@ export async function rejectProvider(req, res, next) {
 
 export async function publishAd(req, res, next) {
   try {
+    const existing = await adminModel.getProviderById(req.params.id);
+
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: 'Provider not found',
+      });
+    }
+
+    if (existing.isActive !== true) {
+      return res.status(409).json({
+        success: false,
+        message: 'Reactivate the provider account before publishing.',
+      });
+    }
+
+    const isVerified =
+      existing.ageVerified === true &&
+      ['verified', 'approved'].includes(
+        existing.ageVerificationStatus
+      );
+
+    if (!isVerified) {
+      return res.status(409).json({
+        success: false,
+        message:
+          'Age verification is required. Complete automatic or manual age verification before publishing.',
+      });
+    }
+
     const provider = await adminModel.publishAd(req.params.id);
 
     if (!provider) {
-      return res.status(400).json({
+      return res.status(409).json({
         success: false,
-        message: 'Could not publish ad',
+        message: 'Provider status changed. Refresh and try again.',
       });
     }
 
     return res.status(200).json({
       success: true,
-      message: 'Ad published',
+      message: 'Ad published successfully',
       data: provider,
     });
   } catch (error) {

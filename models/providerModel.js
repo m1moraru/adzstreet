@@ -1273,6 +1273,7 @@ async function markAgeVerificationApproved(id) {
       age_verified_at = now(),
       updated_at = now()
     WHERE id = $1
+      AND age_verification_status IN ('started', 'needs_review')
     RETURNING *
     `,
     [id]
@@ -1292,6 +1293,7 @@ async function markAgeVerificationNeedsReview(id, reason) {
       age_verification_failed_reason = $2,
       updated_at = now()
     WHERE id = $1
+      AND age_verification_status IN ('started', 'needs_review')
     RETURNING *
     `,
     [id, reason]
@@ -1311,6 +1313,7 @@ async function markAgeVerificationDeclined(id, reason) {
       age_verification_failed_reason = $2,
       updated_at = now()
     WHERE id = $1
+      AND age_verification_status IN ('started', 'needs_review')
     RETURNING *
     `,
     [id, reason]
